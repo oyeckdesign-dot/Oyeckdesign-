@@ -1,12 +1,371 @@
-<!doctype html>
-<html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OYECKDESIGN — Le Design en MI-NSONE</title>
-  </head>
-  <body class="bg-[#0B0614] text-white antialiased">
-    <div id="root"></div>
-    <script type="module" src="./main.jsx"></script>
-  </body>
-</html>
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OYECKDESIGN — Le Design en MI-NSONE</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React & ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { background-color: #0B0614; color: #ffffff; font-family: system-ui, -apple-system, sans-serif; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0B0614; }
+    ::-webkit-scrollbar-thumb { background: #6D28D9; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-[#0B0614] text-white selection:bg-[#FF6B00] selection:text-white">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+    const {
+      Sparkles, Menu, X, Lock, Unlock, Plus, Trash2, Check,
+      Send, MessageCircle, Phone, Mail, ArrowRight, Palette,
+      Download, Upload, Eye, CheckCircle2, ChevronRight, Calculator,
+      ShieldCheck, Edit3, Image as ImageIcon, Megaphone, ToggleLeft, ToggleRight
+    } = lucide;
+
+    const DEFAULT_PIN_HASH = 'd896af65d5b6b01300e22d3778efe9dc777fcde29ff9a6f2dd04242a7b0367ac';
+
+    async function hashPin(pin) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(pin.trim());
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    const DEFAULT_DATA = {
+      security: { pinHash: DEFAULT_PIN_HASH },
+      banner: {
+        enabled: true,
+        badge: '⚡ Offre Spéciale Rentrée',
+        title: 'Pack Identité Visuelle Complet à -20%',
+        subtitle: 'Profitez de notre offre exclusive valable jusqu’à la fin du mois pour propulser votre marque.',
+        buttonText: 'Réserver mon offre',
+        buttonLink: '#contact'
+      },
+      brand: {
+        name: 'OYECKDESIGN',
+        slogan: 'le Design en MI-NSONE',
+        logoImage: '',
+        heroBadge: 'Studio de Conception Graphique Premium • Libreville',
+        heroTitle: 'Donnez une identité visuelle inoubliable à vos ambitions.',
+        heroSubtitle: "D'affiches événementielles percutantes aux chartes graphiques complètes, OYECKDESIGN sublime votre image de marque avec précision, créativité et exigence.",
+        ctaPrimary: 'Commander un design',
+        ctaSecondary: 'Explorer le portfolio',
+        stats: [
+          { value: '250+', label: 'Projets livrés' },
+          { value: '98%', label: 'Clients satisfaits' },
+          { value: '24h–72h', label: 'Délais express' }
+        ]
+      },
+      about: {
+        title: 'La signature OYECKDESIGN',
+        subtitle: 'Une approche créative exigeante où chaque détail raconte votre histoire.',
+        description: "Basé à Libreville, OYECKDESIGN accompagne les entreprises, artistes, promoteurs d'événements et particuliers dans la création de supports visuels à fort impact. Notre philosophie — le Design en MI-NSONE — allie esthétique contemporaine, lisibilité stratégique et finition haut de gamme.",
+        image: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&w=1200&q=80',
+        pillars: [
+          { title: 'Identité Sur-Mesure', desc: 'Chaque création est pensée de zéro pour refléter votre ADN unique sans modèles génériques.' },
+          { title: 'Impact Visuel Immédiat', desc: 'Contraste maîtrisé, typographie forte et hiérarchie claire pour capter l’attention dès la première seconde.' },
+          { title: 'Fichiers Prêts à Imprimer & Web', desc: 'Livraison haute définition (CMJN 300 DPI pour l’impression et formats optimisés réseaux sociaux).' }
+        ]
+      },
+      contact: {
+        whatsapp: '241077926224',
+        whatsappDisplay: '+241 07 79 26 224',
+        email: 'Oyeckdesign@gmail.com',
+        location: 'Libreville, Gabon'
+      },
+      categories: ['Tous', 'Affiches', 'Logos & Identité', 'Cartes & Flyers', 'CV Design'],
+      portfolio: [
+        {
+          id: 'p1',
+          title: 'Gala Royal Night — Affiche Événementielle',
+          category: 'Affiches',
+          client: 'Prestige Events Gabon',
+          year: '2026',
+          image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1000&q=80',
+          description: 'Affiche grand format et déclinaisons réseaux sociaux pour une soirée de gala VIP à Libreville.'
+        },
+        {
+          id: 'p2',
+          title: 'Identité Visuelle & Charte — Maison Kora',
+          category: 'Logos & Identité',
+          client: 'Maison Kora',
+          year: '2026',
+          image: 'https://images.unsplash.com/photo-1634942537034-2531766767d1?auto=format&fit=crop&w=1000&q=80',
+          description: 'Création complète du logotype, palette chromatique, typographies et guide d’utilisation.'
+        },
+        {
+          id: 'p3',
+          title: 'Cartes de Visite Luxe & Dorure',
+          category: 'Cartes & Flyers',
+          client: 'Cabinet Élite Conseil',
+          year: '2026',
+          image: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1000&q=80',
+          description: 'Design recto-verso minimaliste avec finitions vernis sélectif et mise en page éditoriale.'
+        }
+      ],
+      services: [
+        { id: 's1', title: 'Affiches Événementielles & Pub', price: 'À partir de 15 000 FCFA', numericPrice: 15000, desc: 'Concerts, soirées, conférences, promotions commerciales et visuels réseaux sociaux.' },
+        { id: 's2', title: 'Création de Logo Professionnel', price: 'À partir de 35 000 FCFA', numericPrice: 35000, desc: '3 propositions créatives, fichiers vectoriels HD, versions fond clair/sombre et transparent.' },
+        { id: 's3', title: 'Charte Graphique & Identité', price: 'À partir de 85 000 FCFA', numericPrice: 85000, desc: 'Logo complet, codes couleurs, typographies, mockups et règles d’application.' }
+      ],
+      articles: [
+        {
+          id: 'a1',
+          title: 'Pourquoi une affiche bien structurée multiplie vos ventes par 3',
+          category: 'Stratégie Visuelle',
+          readTime: '3 min',
+          image: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=900&q=80',
+          summary: 'Découvrez la règle des 3 secondes en communication visuelle et comment guider le regard de vos clients.',
+          content: "Sur les réseaux sociaux comme dans la rue, un prospect accorde moins de trois secondes à un visuel avant de passer au suivant."
+        }
+      ],
+      messages: []
+    };
+
+    const STORAGE_KEY = 'oyeckdesign_single_file_v4';
+
+    function App() {
+      const [data, setData] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            return {
+              ...DEFAULT_DATA,
+              ...parsed,
+              banner: { ...DEFAULT_DATA.banner, ...(parsed.banner || {}) },
+              security: { ...DEFAULT_DATA.security, ...(parsed.security || {}) },
+              brand: { ...DEFAULT_DATA.brand, ...(parsed.brand || {}) },
+              about: { ...DEFAULT_DATA.about, ...(parsed.about || {}) },
+              contact: { ...DEFAULT_DATA.contact, ...(parsed.contact || {}) }
+            };
+          }
+          return DEFAULT_DATA;
+        } catch {
+          return DEFAULT_DATA;
+        }
+      });
+
+      useEffect(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) { console.error(e); }
+      }, [data]);
+
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [activeCategory, setActiveCategory] = useState('Tous');
+      const [selectedProject, setSelectedProject] = useState(null);
+      const [selectedArticle, setSelectedArticle] = useState(null);
+
+      const [pinModalOpen, setPinModalOpen] = useState(false);
+      const [pinInput, setPinInput] = useState('');
+      const [pinError, setPinError] = useState('');
+      const [isAdmin, setIsAdmin] = useState(false);
+      const [adminOpen, setAdminOpen] = useState(false);
+      const [adminTab, setAdminTab] = useState('banner');
+      const [saveToast, setSaveToast] = useState('');
+
+      const [newPin, setNewPin] = useState('');
+      const [confirmPin, setConfirmPin] = useState('');
+      const [newItem, setNewItem] = useState({ title: '', category: 'Affiches', client: '', year: '2026', image: '', description: '' });
+      const [newService, setNewService] = useState({ title: '', price: '', numericPrice: 15000, desc: '' });
+      const [selectedQuoteIds, setSelectedQuoteIds] = useState(['s1']);
+      const [urgentDelivery, setUrgentDelivery] = useState(false);
+      const [orderForm, setOrderForm] = useState({ name: '', phone: '', service: 'Affiches Événementielles & Pub', details: '' });
+      const [chatOpen, setChatOpen] = useState(false);
+      const [chatInput, setChatInput] = useState('');
+
+      const triggerToast = (msg) => {
+        setSaveToast(msg);
+        setTimeout(() => setSaveToast(''), 3000);
+      };
+
+      const openWhatsApp = (text) => {
+        const cleanNumber = (data.contact.whatsapp || '241077926224').replace(/[^0-9]/g, '');
+        window.open(`https://wa.me/${cleanNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      };
+
+      const handleAdminButtonClick = () => {
+        if (isAdmin) setAdminOpen(true);
+        else { setPinInput(''); setPinError(''); setPinModalOpen(true); }
+      };
+
+      const handlePinSubmit = async (e) => {
+        e.preventDefault();
+        const enteredHash = await hashPin(pinInput);
+        const storedHash = data.security?.pinHash || DEFAULT_PIN_HASH;
+        if (enteredHash === storedHash) {
+          setIsAdmin(true);
+          setPinModalOpen(false);
+          setAdminOpen(true);
+          triggerToast('Espace Studio déverrouillé');
+        } else {
+          setPinError('Code PIN incorrect.');
+        }
+      };
+
+      const handleUpdatePin = async (e) => {
+        e.preventDefault();
+        if (newPin.trim().length < 4) { triggerToast('Le code doit contenir au moins 4 caractères.'); return; }
+        if (newPin !== confirmPin) { triggerToast('Les deux codes ne correspondent pas.'); return; }
+        const updatedHash = await hashPin(newPin);
+        setData(prev => ({ ...prev, security: { ...prev.security, pinHash: updatedHash } }));
+        setNewPin(''); setConfirmPin('');
+        triggerToast('Nouveau code secret enregistré avec succès !');
+      };
+
+      const handleImageUpload = (e, callback) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onloadend = () => callback(reader.result);
+        reader.readAsDataURL(file);
+      };
+
+      const filteredPortfolio = activeCategory === 'Tous' ? data.portfolio : data.portfolio.filter(item => item.category === activeCategory);
+      const quoteTotal = data.services.filter(s => selectedQuoteIds.includes(s.id)).reduce((acc, s) => acc + (Number(s.numericPrice) || 0), 0) + (urgentDelivery ? 10000 : 0);
+
+      return (
+        <div className="min-h-screen bg-[#0B0614] text-white selection:bg-[#FF6B00] selection:text-white font-sans">
+          {saveToast && (
+            <div className="fixed top-20 right-5 z-50 flex items-center gap-2 bg-[#1D0F36] border border-[#FF6B00] text-white px-4 py-3 rounded-xl shadow-2xl">
+              <CheckCircle2 className="w-5 h-5 text-[#FF6B00]" />
+              <span className="text-sm font-medium">{saveToast}</span>
+            </div>
+          )}
+
+          {/* BANNIÈRE SOPHISTIQUÉE MODIFIABLE */}
+          {data.banner.enabled && (
+            <div className="bg-gradient-to-r from-[#5B21B6] via-[#7C3AED] to-[#FF6B00] text-white py-3 px-4 relative z-40 border-b border-white/15 shadow-lg">
+              <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+                <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
+                  <span className="px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold uppercase tracking-wider backdrop-blur-sm">
+                    {data.banner.badge}
+                  </span>
+                  <div>
+                    <span className="font-bold text-sm sm:text-base">{data.banner.title}</span>
+                    <span className="hidden md:inline text-xs sm:text-sm text-white/85 ml-2">— {data.banner.subtitle}</span>
+                  </div>
+                </div>
+                <a
+                  href={data.banner.buttonLink}
+                  className="px-4 py-1.5 rounded-xl bg-white text-[#5B21B6] font-extrabold text-xs hover:bg-[#0B0614] hover:text-white transition shadow-md"
+                >
+                  {data.banner.buttonText} →
+                </a>
+              </div>
+            </div>
+          )}
+
+          <header className="sticky top-0 z-40 bg-[#0B0614]/85 backdrop-blur-xl border-b border-white/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+              <a href="#accueil" className="flex items-center gap-3">
+                {data.brand.logoImage ? (
+                  <img src={data.brand.logoImage} alt={data.brand.name} className="w-11 h-11 rounded-xl object-cover border border-white/20" />
+                ) : (
+                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#6D28D9] via-[#5B21B6] to-[#FF6B00] flex items-center justify-center shadow-lg">
+                    <Sparkles className="w-6 h-6 text-white" />
+                  </div>
+                )}
+                <div>
+                  <span className="text-xl font-extrabold tracking-wider text-white block leading-none">{data.brand.name}</span>
+                  <span className="text-[11px] font-semibold tracking-widest uppercase text-[#FF6B00] block mt-1">{data.brand.slogan}</span>
+                </div>
+              </a>
+
+              <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-white/80">
+                <a href="#accueil" className="hover:text-[#FF6B00] transition">Accueil</a>
+                <a href="#portfolio" className="hover:text-[#FF6B00] transition">Portfolio</a>
+                <a href="#apropos" className="hover:text-[#FF6B00] transition">À propos</a>
+                <a href="#services" className="hover:text-[#FF6B00] transition">Services & Tarifs</a>
+                <a href="#contact" className="hover:text-[#FF6B00] transition">Contact</a>
+              </nav>
+
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={handleAdminButtonClick}
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border transition ${
+                    isAdmin ? 'bg-[#6D28D9] border-[#8B5CF6] text-white' : 'bg-white/5 border-white/15 text-white/90 hover:border-[#FF6B00]'
+                  }`}
+                >
+                  {isAdmin ? <Unlock className="w-4 h-4 text-[#FF6B00]" /> : <Lock className="w-4 h-4 text-[#FF6B00]" />}
+                  {isAdmin ? 'Panneau Studio' : 'Connexion Admin'}
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* HERO */}
+          <section id="accueil" className="relative overflow-hidden pt-16 pb-24 lg:pt-24 lg:pb-32">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+              <div className="grid lg:grid-cols-12 gap-12 items-center">
+                <div className="lg:col-span-7 space-y-7">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/15 text-xs font-semibold text-[#FF6B00]">
+                    <Sparkles className="w-4 h-4" />
+                    <span>{data.brand.heroBadge}</span>
+                  </div>
+                  <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-white">{data.brand.heroTitle}</h1>
+                  <p className="text-base sm:text-lg text-white/75 max-w-2xl leading-relaxed">{data.brand.heroSubtitle}</p>
+                  <div className="flex flex-wrap items-center gap-4 pt-2">
+                    <a href="#contact" className="inline-flex items-center gap-2 px-7 py-4 rounded-2xl bg-gradient-to-r from-[#FF6B00] to-[#FF8533] text-white font-bold text-sm shadow-xl">
+                      {data.brand.ctaPrimary} <ArrowRight className="w-4 h-4" />
+                    </a>
+                    <a href="#portfolio" className="inline-flex items-center gap-2 px-7 py-4 rounded-2xl bg-white/5 border border-white/15 text-white font-semibold text-sm">
+                      {data.brand.ctaSecondary}
+                    </a>
+                  </div>
+                  <div className="grid grid-cols-3 gap-6 pt-8 border-t border-white/10">
+                    {data.brand.stats.map((st, idx) => (
+                      <div key={idx}>
+                        <div className="text-2xl sm:text-3xl font-extrabold text-white">{st.value}</div>
+                        <div className="text-xs sm:text-sm text-white/60 mt-1">{st.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="lg:col-span-5">
+                  <div className="relative rounded-3xl p-4 bg-gradient-to-b from-white/10 to-white/[0.02] border border-white/15 shadow-2xl">
+                    <img src={data.portfolio[0]?.image || data.about.image} alt="Showcase" className="w-full h-[380px] object-cover rounded-2xl" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* PORTFOLIO */}
+          <section id="portfolio" className="py-20 bg-[#0F081C] border-y border-white/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-widest text-[#FF6B00]">Nos Réalisations</span>
+                  <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-2">Portfolio Créatif</h2>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {data.categories.map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => setActiveCategory(cat)}
+                      className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${activeCategory === cat ? 'bg-[#FF6B00] text-white' : 'bg-white/5 text-white/75 border border-white/10'}`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
+                {filteredPortfolio.map((item) => (
+                  <div key={item.id} onClick={() => setSelectedProject(item)} className="group cursor-pointer rounded-3xl overflow-hidden bg-[#160C28] border border-white/10 hover:border-[#FF6B00]/65 transition flex flex-col">
+                    <div className="relative h-64 overflow-hidden">
+                      <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-5
